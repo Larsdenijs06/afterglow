@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Afterglow">
+<title>Afterglow</title>
+<style>
+/* Een pagina voor twee: jouw afstandsbediening, of het aanvraagscherm voor gasten. Welke je krijgt, bepaalt de code in het adres. */
+:root { --paper: #17131f; --ink: #f4efe6; --pop: #f2b34c; --on-pop: #17131f; } * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; } html, body { min-height: 100%; } body { background: var(--paper); color: var(--ink); font: 500 17px/1.4 system-ui, 'Segoe UI', sans-serif; transition: background .8s, color .8s; } main { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom)); }
+.nu { display: grid; justify-items: center; text-align: center; gap: 6px; } .nu img { width: min(78vw, 44vh, 340px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; box-shadow: 0 20px 40px -14px rgb(0 0 0 / .55); margin-bottom: 14px; background: color-mix(in srgb, var(--ink) 10%, transparent); } .nu h1 { font-size: 25px; line-height: 1.12; text-wrap: balance; } .nu p { opacity: .8; } .gast .nu { grid-template-columns: 76px 1fr; justify-items: start; text-align: left; column-gap: 14px; align-items: center; } .gast .nu img { width: 76px; grid-row: 1 / 4; margin: 0; border-radius: 10px; } .gast .nu h1 { font-size: 20px; align-self: end; } .gast .nu p { align-self: start; }
+.balk { width: 100%; height: 5px; border-radius: 3px; margin: 14px 0 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; } .balk i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); } .gast .balk { display: none; }
+.kn { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 14px 0; } button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; } button:focus-visible, input:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; } .kn button { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; } .kn button:active { background: color-mix(in srgb, var(--ink) 14%, transparent); } .kn svg { width: 30px; height: 30px; fill: currentColor; } .kn [data-w=toggle] { width: 78px; height: 78px; background: var(--ink); color: var(--paper); } .kn [data-w=hart] svg { fill: none; stroke: currentColor; stroke-width: 2; } .kn [data-w=hart].aan svg { fill: currentColor; }
+.vol { display: flex; align-items: center; gap: 12px; } input[type=range] { width: 100%; height: 32px; accent-color: var(--ink); } input[type=text] { width: 100%; height: 50px; padding: 0 18px; border: 0; border-radius: 25px; background: color-mix(in srgb, var(--ink) 12%, transparent); color: inherit; font-size: 17px; } input::placeholder { color: inherit; opacity: .65; }
+h2 { font-size: 19px; margin: 26px 0 8px; } ul { list-style: none; padding: 0; } li { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; min-height: 60px; } li img { width: 48px; height: 48px; border-radius: 7px; object-fit: cover; } li span { min-width: 0; } li b, li small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } li small { opacity: .75; font-size: 14px; } li button { min-width: 44px; min-height: 40px; padding: 0 15px; border-radius: 20px; background: color-mix(in srgb, var(--ink) 14%, transparent); font-weight: 600; font-size: 15px; } li button.erbij { background: var(--pop); color: var(--on-pop); }
+#zeg { position: fixed; left: 18px; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); max-width: 484px; margin: 0 auto; padding: 14px 18px; border-radius: 16px; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; transition: opacity .25s, translate .25s; opacity: 0; translate: 0 20px; pointer-events: none; } #zeg.op { opacity: 1; translate: 0 0; } .rol { margin: 0 0 14px; } .velden { display: grid; gap: 10px; margin-top: 22px; } [hidden] { display: none !important; } @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main hidden>
+  <p class="rol"></p>
+  <section class="nu"><img alt=""><h1></h1><p></p><div class="balk"><i></i></div></section>
+  <div class="baas-deel"><div class="kn"><button data-w="hart" aria-label="Hartje"><svg viewBox="0 0 24 24"><path d="M12 20.500 4.200 12.700a5 5 0 0 1 7.100-7l.7.7.7-.7a5 5 0 0 1 7.100 7z"/></svg></button><button data-w="prev" aria-label="Vorige"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button data-w="toggle" aria-label="Afspelen of pauze"></button><button data-w="next" aria-label="Volgende"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+  <label class="vol"><span>Volume</span><input type="range" min="0" max="100" aria-label="Volume"></label></div>
+  <div class="velden"><input type="text" id="naam" placeholder="Je naam" aria-label="Je naam" maxlength="16" autocomplete="given-name"><input type="text" id="zoek" placeholder="Zoek een nummer" aria-label="Zoek een nummer" autocomplete="off" enterkeyhint="search"></div>
+  <ul id="res"></ul><section id="aanv"><h2>Aangevraagd</h2><ul></ul></section><section id="rij"><h2>Straks</h2><ul></ul></section>
+</main>
+<div id="zeg" role="status"></div>
+<script>
+'use strict';
+(() => {
+  const q = (s) => document.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), plaatje = (u) => (/^https:\/\//.test(u || '') ? esc(u) : ''), basis = location.pathname.replace(/\/$/, ''), SPEEL = '<svg viewBox="0 0 24 24"><path d="M8 4.500v15l12-7.500z"/></svg>', PAUZE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+  let d = null, op = 0, sleept = false, mis = 0, zt = 0, zn = 0, gevonden = []; const naam = q('#naam'), zoek = q('#zoek'); try { naam.value = localStorage.naam || ''; } catch {} naam.oninput = () => { try { localStorage.naam = naam.value; } catch {} };
+  const zeg = (t) => { const z = q('#zeg'); z.textContent = t; z.classList.add('op'); clearTimeout(zeg.t); zeg.t = setTimeout(() => z.classList.remove('op'), 3200); };
+  async function vraag(o) { const r = await fetch(basis + '/vraag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); return r.json(); }
+  const li = (t, knop) => `<li><img src="${plaatje(t.m)}" alt=""><span><b>${esc(t.n)}</b><small>${esc(t.a)}${t.door ? `, van ${esc(t.door)}` : ''}</small></span>${knop}</li>`;
+  function teken(n) {
+    if (n.fout) return zeg(n.fout); d = n; op = Date.now(); const baas = d.rol === 'baas'; q('main').hidden = false; document.body.className = d.rol; ['--paper', '--ink', '--pop', '--on-pop'].forEach((k, i) => d.kleur?.[i] && document.documentElement.style.setProperty(k, d.kleur[i]));
+    q('.rol').hidden = baas; q('.rol').textContent = d.over ? `Vraag een nummer aan. Je mag er nog ${d.over}.` : `Je hebt er ${d.grens} in de rij. Wacht tot er een geweest is.`; q('.nu h1').textContent = d.n || 'Er speelt niets'; q('.nu p').textContent = d.a; const im = q('.nu img'), u = plaatje(d.m); if (im.dataset.u !== u) { im.dataset.u = u; if (u) im.src = d.m; else im.removeAttribute('src'); }
+    q('.baas-deel').hidden = !baas; naam.hidden = baas; if (baas) { q('[data-w=toggle]').innerHTML = d.speelt ? PAUZE : SPEEL; q('[data-w=hart]').classList.toggle('aan', !!d.hart); q('[data-w=hart]').setAttribute('aria-pressed', !!d.hart); if (!sleept && d.vol != null) q('.vol input').value = d.vol; }
+    const f = d.feest || []; q('#aanv').hidden = !f.length; q('#aanv ul').innerHTML = f.map((x) => li(x, baas || x.mijn ? `<button data-weg="${x.i}">Haal weg</button>` : '<i></i>')).join(''); const r = d.rij || []; q('#rij').hidden = !r.length; q('#rij ul').innerHTML = r.map((x) => li(x, '<i></i>')).join('');
+  }
+  const haal = async () => { if (!document.hidden) try { teken(await vraag({ wat: 'staat' })); mis = 0; } catch { if (++mis === 3) zeg('Ik kan Afterglow niet bereiken. Staat de pc aan?'); } setTimeout(haal, mis ? 4000 : 2000); }; haal();
+  setInterval(() => { if (d?.duur) q('.balk i').style.transform = `scaleX(${Math.min(1, (d.pos + (d.speelt ? Date.now() - op : 0)) / d.duur)})`; }, 250);
+  const doe = async (o) => { try { const n = await vraag(o); teken(n); return !n.fout; } catch { zeg('Dat lukte niet. Probeer het nog eens.'); return false; } };
+  document.addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.w) return doe({ wat: b.dataset.w }); if (b.dataset.weg) return doe({ wat: 'weg', i: +b.dataset.weg }); if (b.dataset.n) { const t = gevonden[+b.dataset.n]; b.disabled = true; if (await doe({ wat: d.rol === 'baas' ? 'rij' : 'wil', u: t.u, door: naam.value })) { zeg(`${t.n} staat in de rij`); zoek.value = ''; q('#res').innerHTML = ''; } else b.disabled = false; } });
+  const v = q('.vol input'); v.oninput = () => { sleept = true; clearTimeout(v.t); v.t = setTimeout(async () => { await doe({ wat: 'vol', v: +v.value }); setTimeout(() => { sleept = false; }, 1500); }, 180); };
+  zoek.oninput = () => { clearTimeout(zt); zt = setTimeout(async () => { const me = ++zn, s = zoek.value.trim(); if (s.length < 2) { q('#res').innerHTML = ''; return; } try { const r = await vraag({ wat: 'zoek', q: s }); if (me !== zn) return; if (r.fout) return zeg(r.fout); gevonden = r.l; q('#res').innerHTML = r.l.map((t, i) => li(t, `<button class="erbij" data-n="${i}">Zet erbij</button>`)).join('') || '<li><i></i><span>Niets gevonden</span></li>'; } catch { zeg('Zoeken lukt nu niet.'); } }, 350); };
+})();
+</script>
+</body>
+</html>

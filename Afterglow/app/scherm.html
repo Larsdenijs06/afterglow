@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Afterglow, tweede scherm</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+/* Alleen Nu speelt, voor een ander beeldscherm. Alles komt van het hoofdvenster; dit scherm stuurt zelf niets aan. */
+:root { --paper: #17131f; --ink: #f4efe6; --pop: #f2b34c; } * { box-sizing: border-box; margin: 0; } html, body { height: 100%; } body { overflow: hidden; background: var(--paper); color: var(--ink); font: 500 2vw/1.35 'Bricolage Grotesque', 'Segoe UI', sans-serif; transition: background 1.6s, color 1.6s; display: grid; grid-template-columns: 42vw 1fr; gap: 5vw; align-items: center; padding: 0 5vw; cursor: none; } body.muis { cursor: default; }
+.plaat { position: relative; aspect-ratio: 1; } .lp { position: absolute; width: 72%; aspect-ratio: 1; right: 0; top: 14%; border-radius: 50%; background: radial-gradient(circle, transparent 0 17%, #0c0c0d 17.3% 19%, transparent 19.4%), repeating-radial-gradient(circle, #0b0b0c 0 .16vw, #1d1d20 .22vw .3vw); animation: rond 1.8s linear infinite paused; } .lp img { position: absolute; inset: 32%; width: 36%; height: 36%; border-radius: 50%; object-fit: cover; } .speelt .lp { animation-play-state: running; } .rustig .lp { animation: none; } @keyframes rond { to { rotate: 360deg; } } @media (prefers-reduced-motion: reduce) { .lp { animation: none; } }
+.hoes { position: absolute; left: 0; top: 0; width: 78%; height: auto; object-fit: cover; aspect-ratio: 1; top: 11%; border-radius: .6vw; box-shadow: 0 1.6vw 3.4vw -1vw rgb(0 0 0 / .55); }
+.kant { min-width: 0; } h1 { font-size: 4.4vw; line-height: 1.04; padding-bottom: .14em; letter-spacing: -.025em; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } #a { margin-top: .3vw; font-size: 2.1vw; opacity: .8; } .tekst { margin-top: 3.4vw; min-height: 15vw; } #r { font-size: 3.1vw; font-weight: 700; line-height: 1.15; color: var(--pop); text-wrap: balance; } #v { margin-top: 1.2vw; font-size: 1.9vw; opacity: .6; } #r.in { animation: op .35s ease-out; } @keyframes op { from { opacity: 0; transform: translateY(1vw); } } .rustig #r.in { animation: none; }
+.balk { margin-top: 2.6vw; height: .5vw; border-radius: 1vw; background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; } .balk i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); } @media (max-aspect-ratio: 1/1) { body { grid-template-columns: 1fr; padding: 6vw; align-content: center; } .plaat { width: 70vw; } }
+#knop { position: fixed; right: 24px; top: 24px; opacity: 0; transition: opacity .3s; display: flex; gap: 8px; } .muis #knop, #knop:focus-within { opacity: 1; } #knop button { height: 44px; border: 0; border-radius: 22px; padding: 0 20px; background: color-mix(in srgb, var(--ink) 16%, transparent); color: inherit; font: 600 16px 'Segoe UI', sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="plaat"><div class="lp"><img alt=""></div><img class="hoes" alt=""></div>
+<div class="kant"><h1></h1><p id="a"></p><div class="tekst"><p id="r"></p><p id="v"></p></div><div class="balk"><i></i></div></div>
+<div id="knop"><button data-t="groot">Venster of vol scherm</button><button data-t="dicht">Sluit</button></div>
+<script>
+'use strict';
+(() => {
+  const host = window.chrome?.webview, q = (s) => document.querySelector(s), st = document.documentElement.style; let d = null, i = -2, muis = 0;
+  const nu = () => (d ? d.pos + (d.speelt ? Date.now() - d.op : 0) : 0);
+  function zet(m) { const ander = !d || d.n !== m.n || d.m !== m.m; d = m; i = -2; ['--paper', '--ink', '--pop'].forEach((k, n) => m.kleur?.[n] && st.setProperty(k, m.kleur[n])); document.body.classList.toggle('speelt', !!m.speelt); document.body.classList.toggle('rustig', !!m.rustig); if (ander) { q('h1').textContent = m.n || 'Er speelt niets'; q('#a').textContent = m.a; document.querySelectorAll('.plaat img').forEach((x) => { x.src = /^https:/.test(m.m) ? m.m : ''; x.hidden = !m.m; }); } }
+  setInterval(() => { if (!d) return; const p = nu(); q('.balk i').style.transform = `scaleX(${d.duur ? Math.min(1, p / d.duur) : 0})`; let n = -1; for (let k = 0; k < d.regels.length && d.regels[k][0] <= p; k++) n = k; if (n === i) return; i = n; const r = q('#r'); r.textContent = d.regels[n]?.[1] || ''; q('#v').textContent = d.regels[n + 1]?.[1] || ''; r.classList.remove('in'); void r.offsetWidth; r.classList.add('in'); }, 100);
+  host?.addEventListener('message', (e) => { if (e.data?.t === 'schermdata') zet(e.data); }); host?.postMessage({ t: 'klaar' }); window.ZET = zet;
+  addEventListener('mousemove', () => { document.body.classList.add('muis'); clearTimeout(muis); muis = setTimeout(() => document.body.classList.remove('muis'), 2500); }); q('#knop').onclick = (e) => { const t = e.target.dataset.t; if (t) host?.postMessage({ t }); }; addEventListener('keydown', (e) => { if (e.key === 'Escape') host?.postMessage({ t: 'dicht' }); if (e.key === 'f') host?.postMessage({ t: 'groot' }); });
+})();
+</script>
+</body>
+</html>
