@@ -1,0 +1,25 @@
+# Bouwt na elke wijziging de installer en zet hem bij Releases.
+name: Installer
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: installer
+jobs:
+  bouw:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash Afterglow/desktop/bouw.sh
+      - name: Release maken
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv "Afterglow installeren.exe" Afterglow.installeren.exe
+          gh release create "v1.${{ github.run_number }}" Afterglow.installeren.exe --target "$GITHUB_SHA" --latest \
+            --title "Afterglow 1.${{ github.run_number }}" \
+            --notes "Download **Afterglow.installeren.exe** hieronder en open het. Heb je Afterglow al, dan installeer je deze er gewoon overheen. De uitleg staat op de [startpagina](https://github.com/$GITHUB_REPOSITORY#readme)."
