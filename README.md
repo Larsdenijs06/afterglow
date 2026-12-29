@@ -1,6 +1,6 @@
 # Afterglow
 
-Je Spotify-muziek als platenkast, met een draaitafel, songteksten en spelletjes. Voor Windows.
+Je Spotify-muziek als platenkast, met een draaitafel, songteksten en spelletjes. Voor Windows. Heb je een Mac? Gebruik dan [Afterglow voor Mac](https://github.com/Larsdenijs06/afterglow-mac).
 
 ## Installeren
 
