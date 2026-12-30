@@ -48,11 +48,12 @@ class Lokaal {
             if (s == null) { if (last != "geen" || force) { last = "geen"; key = ""; send(new { t = "sp", on = false }); } return; }
             var info = s.GetPlaybackInfo(); var line = s.GetTimelineProperties(); bool play = info.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             var p = await s.TryGetMediaPropertiesAsync(); if (string.IsNullOrEmpty(p.Title)) return;
-            var pos = line.Position; if (play) { var gone = DateTimeOffset.Now - line.LastUpdatedTime; if (gone > TimeSpan.Zero && gone < TimeSpan.FromHours(3)) pos += gone; } if (pos > line.EndTime) pos = line.EndTime;
+            
             string k = p.Title + "|" + p.Artist + "|" + p.AlbumTitle, now = k + play + info.IsShuffleActive + info.AutoRepeatMode; bool nieuw = k != key;
             if (!force && !nieuw && now == last && ++beat < 4) return; beat = 0; last = now;
             string art = null;
             if (nieuw || force) { try { if (p.Thumbnail != null) using (var r = await p.Thumbnail.OpenReadAsync()) using (var m = new MemoryStream()) { await r.AsStreamForRead().CopyToAsync(m); if (m.Length < 3000000) art = "data:" + (r.ContentType ?? "image/jpeg").Split(',')[0] + ";base64," + Convert.ToBase64String(m.ToArray()); } } catch { } key = k; }
+            var pos = line.Position; if (play) { var gone = DateTimeOffset.Now - line.LastUpdatedTime; if (gone > TimeSpan.Zero && gone < TimeSpan.FromHours(3)) pos += gone; } if (pos > line.EndTime) pos = line.EndTime; // pas na het inlezen van de hoes, anders loopt de tijd daarop achter
             send(new { t = "sp", on = true, cli = Cli.Ok, playing = play, title = p.Title, artist = p.Artist, album = p.AlbumTitle, pos = pos.TotalMilliseconds, dur = line.EndTime.TotalMilliseconds, shuffle = info.IsShuffleActive == true, repeat = info.AutoRepeatMode == MediaPlaybackAutoRepeatMode.Track ? "track" : info.AutoRepeatMode == MediaPlaybackAutoRepeatMode.List ? "context" : "off", vol = Volume(-1), art = art });
         } catch { } finally { busy = false; }
     }
