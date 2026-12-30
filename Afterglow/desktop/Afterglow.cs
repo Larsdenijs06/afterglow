@@ -155,6 +155,7 @@ partial class MainForm : Form {
         var baseDir = Path.GetFullPath(Path.Combine(root, "app")) + "\\";
         var file = Path.GetFullPath(Path.Combine(baseDir, path));
         if (!file.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase) || !File.Exists(file)) file = baseDir + "index.html";
+        if (path == "kast\\_bureau.jpg") { byte[] ach = new byte[0]; try { ach = File.ReadAllBytes(Achtergrond); } catch { } e.Response = web.CoreWebView2.Environment.CreateWebResourceResponse(new MemoryStream(ach), ach.Length > 0 ? 200 : 404, ach.Length > 0 ? "OK" : "Nee", "Content-Type: image/jpeg\r\nCache-Control: no-store"); return; }
         string type; if (!Types.TryGetValue(Path.GetExtension(file).ToLowerInvariant(), out type)) type = "application/octet-stream";
         e.Response = web.CoreWebView2.Environment.CreateWebResourceResponse(new MemoryStream(File.ReadAllBytes(file)), 200, "OK",
             "Content-Type: " + type + "\r\nCache-Control: no-store");

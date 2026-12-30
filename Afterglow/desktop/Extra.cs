@@ -75,9 +75,10 @@ partial class MainForm {
             case "ministand": MiniStand(Str(m, "v")); break;
             case "scherm": if (Ja(m, "on")) OpenScherm(); else if (scherm != null) scherm.Close(); break;
             case "schermdata": laatsteScherm = big.Serialize(m); NaarScherm(); break;
+            default: MuurBericht(t, m); break;
         }
     }
-    void StopExtra() { if (discord != null) discord.Stop(); if (geluid != null) geluid.Zet(false); if (afstand != null) afstand.Stop(); if (scherm != null) scherm.Close(); Bureau.Terug(); }
+    void StopExtra() { StopMuur(); if (discord != null) discord.Stop(); if (geluid != null) geluid.Zet(false); if (afstand != null) afstand.Stop(); if (scherm != null) scherm.Close(); Bureau.Terug(); }
 
     // ---------- mini-speler in standen: strook, plaat, knoppen of tekst. Elke stand onthoudt zijn eigen plek
     string MiniFile { get { return Path.Combine(Path.GetDirectoryName(data), "mini.txt"); } }
