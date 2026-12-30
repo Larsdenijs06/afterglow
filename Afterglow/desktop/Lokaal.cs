@@ -37,6 +37,10 @@ class Lokaal {
         return null;
     }
 
+    public async Task Pauze() { // alleen als het echt speelt
+        try { var s = Session(); if (s != null && s.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing) await s.TryPauseAsync(); } catch { }
+    }
+
     public async Task Look(bool force) {
         if (busy) return; busy = true;
         try {

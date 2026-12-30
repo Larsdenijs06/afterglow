@@ -88,7 +88,7 @@ partial class MainForm : Form {
     readonly NotifyIcon tray = new NotifyIcon();
     readonly JavaScriptSerializer json = new JavaScriptSerializer(), big = new JavaScriptSerializer { MaxJsonLength = 8000000 };
     readonly string probe; Lokaal lokaal; Spook spook;
-    bool quitting, mini, hinted;
+    bool quitting, stopping, mini;
     Rectangle normal; FormWindowState normalState;
 
     static readonly Dictionary<string, string> Types = new Dictionary<string, string> {
@@ -245,7 +245,7 @@ partial class MainForm : Form {
         auto.Click += delegate { Auto = !Auto; auto.Checked = Auto; }; m.Items.Add(auto);
         var note = new ToolStripMenuItem("Melding bij een nieuw nummer") { Checked = File.Exists(NoteFile) };
         note.Click += delegate { try { if (File.Exists(NoteFile)) File.Delete(NoteFile); else File.WriteAllText(NoteFile, ""); } catch { } note.Checked = File.Exists(NoteFile); }; m.Items.Add(note);
-        m.Items.Add("Afsluiten", null, delegate { quitting = true; Close(); });
+        m.Items.Add("Afsluiten", null, delegate { Close(); });
         tray.ContextMenuStrip = m;
         tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Reveal(); };
     }
@@ -277,12 +277,16 @@ partial class MainForm : Form {
 
     protected override void OnFormClosing(FormClosingEventArgs e) {
         if (probe == null) SaveBounds();
-        if (!quitting && probe == null && e.CloseReason == CloseReason.UserClosing) {
-            e.Cancel = true; Hide(); // muziek speelt door
-            if (!hinted) { hinted = true; tray.ShowBalloonTip(4000, "Afterglow speelt door", "Je vindt me hier in het systeemvak. Rechtsklik om af te sluiten.", ToolTipIcon.None); }
-            return;
+        if (!quitting && probe == null && (e.CloseReason == CloseReason.UserClosing || e.CloseReason == CloseReason.TaskManagerClosing)) {
+            e.Cancel = true; if (!stopping) { stopping = true; Hide(); StopMuziek(); } return; // eerst de muziek stil, dan pas echt weg
         }
         tray.Visible = false; StopExtra(); if (spook != null) spook.Set(false); base.OnFormClosing(e);
+    }
+
+    // Afsluiten is ook echt stoppen: Spotify op deze pc pauzeren en daarna sluiten. Reageert Spotify niet, dan sluiten we na 1,5 seconde toch.
+    async void StopMuziek() {
+        try { if (lokaal != null) await Task.WhenAny(lokaal.Pauze(), Task.Delay(1500)); } catch { }
+        quitting = true; Close();
     }
 
     string BoundsFile { get { return Path.Combine(Path.GetDirectoryName(data), "venster.txt"); } }
@@ -292,7 +296,7 @@ partial class MainForm : Form {
             File.WriteAllText(BoundsFile, string.Join(",", b.X, b.Y, b.Width, b.Height, (full ? fullState : WindowState) == FormWindowState.Maximized ? 1 : 0, 1)); } catch { }
     }
     void LoadBounds() {
-        try { var p = Array.ConvertAll(File.ReadAllText(BoundsFile).Split(','), int.Parse); var r = new Rectangle(p[0], p[1], p[2], p[3]); hinted = p[5] == 1;
+        try { var p = Array.ConvertAll(File.ReadAllText(BoundsFile).Split(','), int.Parse); var r = new Rectangle(p[0], p[1], p[2], p[3]);
             foreach (var sc in Screen.AllScreens) if (sc.WorkingArea.IntersectsWith(r)) { StartPosition = FormStartPosition.Manual; Bounds = r; if (p[4] == 1) WindowState = FormWindowState.Maximized; break; } } catch { }
     }
 }
